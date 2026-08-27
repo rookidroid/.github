@@ -3,7 +3,7 @@
  * Plugin Name:  RookiDroid Shop
  * Plugin URI:   https://rookidroid.com/
  * Description:  Custom-styled WooCommerce product grid shortcodes matching the RookiDroid brand design. Provides [rookidroid_products], [rookidroid_product_tabs], [rookidroid_shop_grid], and [rookidroid_featured_products].
- * Version:      1.6.5
+ * Version:      1.6.6
  * Author:       Zhengyu Peng
  * Author URI:   https://rookidroid.com/
  * License:      GPL-2.0-or-later
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'RD_SHOP_VERSION', '1.6.5' );
+define( 'RD_SHOP_VERSION', '1.6.6' );
 
 define( 'RD_SHOP_URL',     plugin_dir_url( __FILE__ ) );
 define( 'RD_SHOP_PATH',    plugin_dir_path( __FILE__ ) );
@@ -875,12 +875,24 @@ function rd_shop_ajax_add_to_cart(): void {
 // ── Admin: Featured Products Config ──────────────────────────────────────────
 // ═══════════════════════════════════════════════════════════════════════════════
 
-/** Register the WooCommerce → RookiDroid Featured submenu */
+/** Register the top-level RookiDroid admin menu */
 function rd_shop_admin_menu(): void {
+    add_menu_page(
+        __( 'RookiDroid Featured', 'rookidroid-shop' ),
+        __( 'RookiDroid', 'rookidroid-shop' ),
+        'manage_options',
+        'rd-shop-featured',
+        'rd_shop_admin_page',
+        'dashicons-star-filled',
+        56  // just below Products / WooCommerce
+    );
+
+    // Rename the auto-generated first submenu item ("RookiDroid") to something
+    // more descriptive, so the menu reads RookiDroid → Featured Products.
     add_submenu_page(
-        'woocommerce',
+        'rd-shop-featured',
         __( 'RookiDroid Featured', 'rookidroid-shop' ),
-        __( 'RookiDroid Featured', 'rookidroid-shop' ),
+        __( 'Featured Products', 'rookidroid-shop' ),
         'manage_options',
         'rd-shop-featured',
         'rd_shop_admin_page'
@@ -889,7 +901,7 @@ function rd_shop_admin_menu(): void {
 
 /** Enqueue admin assets only on our settings page */
 function rd_shop_admin_enqueue( string $hook ): void {
-    if ( 'woocommerce_page_rd-shop-featured' !== $hook ) {
+    if ( 'toplevel_page_rd-shop-featured' !== $hook ) {
         return;
     }
     // Inline admin styles — no extra file needed
