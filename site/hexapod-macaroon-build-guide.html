@@ -370,6 +370,7 @@
 <script>
   const phases = document.querySelectorAll('.phase');
   const pct = ['25%', '50%', '75%', '100%'];
+  const slugs = ['assembly', 'electronics', 'software', 'calibration'];
   const progress = document.getElementById('progress');
   let current = 0;
 
@@ -381,6 +382,15 @@
     });
     progress.style.width = pct[n];
     current = n;
+    if (location.hash !== '#' + slugs[n]) history.replaceState(null, '', '#' + slugs[n]);
     window.scrollTo({ top: document.querySelector('.phase-nav-wrap').offsetTop - 56, behavior: 'smooth' });
   }
+
+  // Bookmarkable pages: #assembly, #electronics, #software, #calibration
+  function showPhaseFromHash() {
+    const n = slugs.indexOf(location.hash.slice(1).toLowerCase());
+    if (n !== -1 && n !== current) showPhase(n);
+  }
+  window.addEventListener('hashchange', showPhaseFromHash);
+  showPhaseFromHash();
 </script>
